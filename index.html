@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prototype Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'DM Sans', sans-serif;
+    overflow: hidden;
+}
+
+.navBar {
+    z-index: 8;
+    color: #ffffff;
+    position: absolute;
+    top: 30px;
+    right: 50px;
+}
+.navBar a {
+    padding-left: 20px;
+    text-decoration: none;
+    color: #ffffff7a;
+}
+
+.splineCanvas {
+    width: 100vw;
+    height: 100vh;
+    z-index: -5;
+    position: relative;
+}
+
+.navCircles div {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    position: absolute;
+    cursor: pointer;
+}
+.project1_Circle { top: 53%; left: 42%; background-color: transparent;}
+.project2_Circle { top: 54%; left: 49%; background-color: transparent;}
+.project3_Circle { top: 63%; left: 45%; background-color: transparent;}
+.project4_Circle { top: 62%; left: 49.5%; background-color: transparent;}
+.project5_Circle { top: 62%; left: 41.5%; background-color: transparent;}
+
+/* Modal styling */
+.projectModal {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    background-color: rgb(0, 0, 0);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    transition: all 0.5s ease;
+    z-index: 100;
+    overflow: hidden;
+}
+.projectModal.active {
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    opacity: 1;
+    overflow-y: auto;
+}
+
+.modalContent {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.projectTitle {
+    font-size: 1.5rem;
+    margin: 20px 0 10px 0;
+}
+
+.projectCaption {
+    font-size: 0.8rem;
+    color: #ccc;
+    margin-bottom: 10px;
+    color: #ffffff7a;
+
+}
+
+.projectSummary {
+    font-size: 0.8rem;
+    color: #aaa;
+    max-width: 400px;
+    margin-bottom: 20px;
+    color: #ffffff7a;
+
+}
+
+/* Horizontal gallery with full images */
+.imageGallery {
+    display: flex;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    width: 50%;
+    max-height: 70vh;
+    overflow-y: hidden;
+}
+.imageGallery img {
+    flex-shrink: 0;
+    width: 100%;
+    height: 70vh;
+    object-fit: cover;
+    margin-right: 10px;
+    border-radius: 5px;
+}
+/* Hide scrollbar */
+.imageGallery::-webkit-scrollbar {
+    display: none;
+}
+.imageGallery {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Close button top-right */
+#closeBtn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 10px 15px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: transparent;
+    color: #ffffff7a;
+    border: none;
+    outline: none;
+}
+#closeBtn:hover {
+    color: #ffffff;
+}
+
+/* Bottom navigation buttons */
+.modalBottomButtons {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 20px;
+}
+.modalBottomButtons button {
+    padding: 10px 20px;
+    cursor: pointer;
+    color: #ffffff7a;
+    background-color: transparent;
+    border: none;
+    outline: none;
+    font-weight: bold;
+}
+.modalBottomButtons button:hover {
+    color: #ffffff;
+}
+</style>
+</head>
+<body>
+<nav class="navBar">
+    <a href="">github</a>
+    <a href="">linkedin</a>
+</nav>
+
+<div class="splineCanvas">
+    <script type="module" src="https://unpkg.com/@splinetool/viewer@1.10.77/build/spline-viewer.js"></script>
+    <spline-viewer url="https://prod.spline.design/8ixIBJlxGSBm54aF/scene.splinecode"></spline-viewer>
+</div>
+
+<div class="navCircles">
+    <div class="project1_Circle" data-project="0"></div>
+    <div class="project2_Circle" data-project="1"></div>
+    <div class="project3_Circle" data-project="2"></div>
+    <div class="project4_Circle" data-project="3" style="width: 30px;height: 30px;"></div>
+    <div class="project5_Circle" data-project="4" style="width: 30px;height: 30px;"></div>
+</div>
+
+<div class="projectModal" id="projectModal">
+    <div class="modalContent">
+        <div id="imageGallery" class="imageGallery"></div>
+        <div class="projectTitle" id="projectTitle"></div>
+        <div class="projectCaption" id="projectCaption"></div>
+        <div class="projectSummary" id="projectSummary"></div>
+    </div>
+    <button id="closeBtn">Close</button>
+    <div class="modalBottomButtons">
+        <button id="prevBtn">Prev</button>
+        <button id="nextBtn">Next</button>
+    </div>
+</div>
+
+<script>
+const projectsData = [
+    {
+        title: "Whispers of Light",
+        caption: "Photography",
+        summary: "A serie of images exploring subtle interactions between light and shadow, evoking quiet beauty and contemplation.",
+        images: [
+            "img/pj1_photography/photography1.jpg",
+            "img/pj1_photography/photography2.jpg",
+            "img/pj1_photography/photography3.jpg",
+            "img/pj1_photography/photography4.jpg",
+        ]
+    },
+    {
+        title: "Pixel Lab",
+        caption: "Web Development",
+        summary: "Currently developing a site to showcase experiments in web coding and design.",
+        image: "img/comingSoon/soon1.png"
+    },
+    {
+        title: "Portfolio Website",
+        caption: "Web Design",
+        summary: "Showcasing interactive 3D design with smooth navigation and a creative user experience.",
+        image: "img/pj3_portfolio/website1.png"
+    },
+    {
+        title: "Coming Soon",
+        caption: "",
+        summary: "This project is under development.",
+        image: "img/comingSoon/soon1.png"
+    },
+    {
+        title: "Coming Soon",
+        caption: "",
+        summary: "This project is under development.",
+        image: "img/comingSoon/soon1.png"
+    }
+];
+
+let currentProject = 0;
+
+const modal = document.getElementById("projectModal");
+const title = document.getElementById("projectTitle");
+const caption = document.getElementById("projectCaption");
+const summary = document.getElementById("projectSummary");
+const gallery = document.getElementById("imageGallery");
+
+const closeBtn = document.getElementById("closeBtn");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+
+function openModal(index) {
+    currentProject = index;
+    updateModal();
+    modal.classList.add("active");
+}
+
+function closeModal() {
+    modal.classList.remove("active");
+}
+
+function updateModal() {
+    const project = projectsData[currentProject];
+    title.textContent = project.title;
+    caption.textContent = project.caption;
+    summary.textContent = project.summary;
+
+    // Clear previous images
+    gallery.innerHTML = "";
+
+    if (project.images) {
+        project.images.forEach(src => {
+            const img = document.createElement("img");
+            img.src = src;
+            gallery.appendChild(img);
+        });
+    } else {
+        const img = document.createElement("img");
+        img.src = project.image;
+        img.style.width = "100%";
+        img.style.height = "70vh";
+        img.style.objectFit = "cover";
+        img.style.borderRadius = "5px";
+        gallery.appendChild(img);
+    }
+}
+
+// Project navigation
+function nextProject() {
+    currentProject = (currentProject + 1) % projectsData.length;
+    updateModal();
+}
+function prevProject() {
+    currentProject = (currentProject - 1 + projectsData.length) % projectsData.length;
+    updateModal();
+}
+
+// Event listeners
+document.querySelectorAll(".navCircles div").forEach((circle, index) => {
+    circle.addEventListener("click", () => openModal(index));
+});
+
+closeBtn.addEventListener("click", closeModal);
+nextBtn.addEventListener("click", nextProject);
+prevBtn.addEventListener("click", prevProject);
+
+
+
+// Horizontal scroll by one image per wheel
+gallery.addEventListener('wheel', (e) => {
+    e.preventDefault(); // prevent vertical scrolling
+
+    const imgWidth = gallery.querySelector('img').clientWidth + 10; // image width + margin
+    if (e.deltaY > 0) {
+        gallery.scrollLeft += imgWidth; // scroll to next image
+    } else {
+        gallery.scrollLeft -= imgWidth; // scroll to previous image
+    }
+});
+
+
+</script>
+</body>
+</html>
